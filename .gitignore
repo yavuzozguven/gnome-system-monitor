@@ -1,0 +1,9 @@
+# Preview images (made by preview.js)
+*.png
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Compiled settings schema
+schemas/gschemas.compiled
