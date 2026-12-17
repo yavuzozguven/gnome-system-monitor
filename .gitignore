@@ -4,3 +4,6 @@
 # Python cache
 __pycache__/
 *.pyc
+
+# Built packages (packaging/build-deb.sh)
+dist/

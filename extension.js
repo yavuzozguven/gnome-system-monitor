@@ -11,7 +11,7 @@
 //
 // "Quit" in the menu turns the extension off (the same as
 // `gnome-extensions disable`); it stays off after logging out. Turn it back
-// on with `gnome-extensions enable system-monitor@local`.
+// on with `gnome-extensions enable gnome-system-monitor@yavuzozguven.github.io`.
 
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';

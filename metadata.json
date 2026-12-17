@@ -1,9 +1,11 @@
 {
-  "uuid": "system-monitor@local",
+  "uuid": "gnome-system-monitor@yavuzozguven.github.io",
   "name": "System Monitor",
   "description": "Click the top bar icon to see CPU, GPU, memory and disk usage as percentage rings. Measurements run only while the menu is open.",
   "shell-version": [
     "50"
   ],
-  "version": 1
+  "version": 1,
+  "version-name": "1.0",
+  "url": "https://github.com/yavuzozguven/gnome-system-monitor"
 }

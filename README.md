@@ -7,6 +7,41 @@ percentage.
 Measurements run only while the menu is open. The numbers are calculated the
 same way as in Resources (net.nokyan.Resources).
 
+## Install
+
+Needs GNOME 50 (for example Ubuntu 26.04) and `python3`.
+
+### With apt (Debian, Ubuntu)
+
+Download the package from the
+[latest release](https://github.com/yavuzozguven/gnome-system-monitor/releases/latest)
+and install it:
+
+```bash
+wget https://github.com/yavuzozguven/gnome-system-monitor/releases/download/v1.0/gnome-shell-extension-gnome-system-monitor_1.0_all.deb
+```
+
+```bash
+sudo apt install ./gnome-shell-extension-gnome-system-monitor_1.0_all.deb
+```
+
+Log out and back in, then turn the extension on:
+
+```bash
+gnome-extensions enable gnome-system-monitor@yavuzozguven.github.io
+```
+
+To remove it: `sudo apt remove gnome-shell-extension-gnome-system-monitor`
+
+### From source
+
+```bash
+git clone https://github.com/yavuzozguven/gnome-system-monitor.git ~/.local/share/gnome-shell/extensions/gnome-system-monitor@yavuzozguven.github.io
+```
+
+Log out and back in, then turn it on with the same `gnome-extensions enable`
+command as above.
+
 ## Works with any hardware
 
 The rings follow the computer they run on:
@@ -29,7 +64,7 @@ Click **Quit** in the menu to turn the extension off. It stays off after
 logging out. To turn it back on:
 
 ```bash
-gnome-extensions enable system-monitor@local
+gnome-extensions enable gnome-system-monitor@yavuzozguven.github.io
 ```
 
 ## Files
@@ -40,6 +75,7 @@ gnome-extensions enable system-monitor@local
 | `ring.js` | Ring drawing and percentage colour |
 | `helper.py` | Measurements; writes one JSON line per second while the menu is open |
 | `preview.js` | PNG preview of the menu |
+| `packaging/build-deb.sh` | Builds the `.deb` package into `dist/` |
 | `tests/test_helper.py` | Tests for `helper.py` on fake hardware (AMD, Intel xe, RAID, ZFS, …) |
 | `metadata.json` | Extension name, version and GNOME version |
 
@@ -47,6 +83,8 @@ gnome-extensions enable system-monitor@local
 
 - `helper.py`: close and reopen the menu.
 - `extension.js`, `ring.js`: log out and back in (Wayland).
+- New release: raise `version` and `version-name` in `metadata.json`, then
+  run `packaging/build-deb.sh`.
 
 Checks:
 
@@ -56,7 +94,7 @@ python3 -I helper.py --gpus               # GPUs found on this computer
 python3 -m unittest discover -s tests     # tests on fake hardware
 gjs -m preview.js preview.png             # preview image
 gjs -m preview.js amd.png 2 amd           # preview for other hardware (amd, three-gpus)
-gnome-extensions info system-monitor@local
+gnome-extensions info gnome-system-monitor@yavuzozguven.github.io
 journalctl --user -b -o cat | grep -i -A5 system-monitor
 ```
 
