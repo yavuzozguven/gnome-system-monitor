@@ -4,6 +4,3 @@
 # Python cache
 __pycache__/
 *.pyc
-
-# Compiled settings schema
-schemas/gschemas.compiled

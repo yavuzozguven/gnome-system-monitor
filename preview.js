@@ -29,7 +29,11 @@ const GAUGES = [
 
 const rowH = RING + INNER_GAP + TITLE_PX + 4 + INNER_GAP + CAPTION_PX + 3;
 const W = PAD * 2 + COL_W * 3 + COL_GAP * 2;
-const H = PAD * 2 + rowH * GAUGES.length + ROW_GAP * (GAUGES.length - 1);
+const GRID_H = rowH * GAUGES.length + ROW_GAP * (GAUGES.length - 1);
+// Plain menu items below the rings, after a separator line
+const ITEMS = ['Open Resources', 'Quit'];
+const SEP_H = 17, ITEM_H = 36, ITEM_PX = 15;
+const H = PAD * 2 + GRID_H + SEP_H + ITEM_H * ITEMS.length;
 
 const surf = new Cairo.ImageSurface(Cairo.Format.ARGB32, W * S, H * S);
 const cr = new Cairo.Context(surf);
@@ -46,13 +50,13 @@ cr.closePath();
 cr.setSourceRGB(...BG);
 cr.fill();
 
-function text(str, cx, top, size, bold, color) {
+function text(str, cx, top, size, bold, color, left = false) {
     cr.selectFontFace(FONT, Cairo.FontSlant.NORMAL,
         bold ? Cairo.FontWeight.BOLD : Cairo.FontWeight.NORMAL);
     cr.setFontSize(size);
     const e = cr.textExtents(str);
     cr.setSourceRGB(...color);
-    cr.moveTo(cx - e.width / 2 - e.xBearing, top + size);
+    cr.moveTo(left ? cx : cx - e.width / 2 - e.xBearing, top + size);
     cr.showText(str);
 }
 
@@ -69,6 +73,15 @@ GAUGES.forEach((row, ri) => {
         if (caption)
             text(caption, cx, top + RING + INNER_GAP + TITLE_PX + 4 + INNER_GAP, CAPTION_PX, false, DIM);
     });
+});
+
+const sepY = PAD + GRID_H + SEP_H / 2;
+cr.setSourceRGBA(...FG, 0.15);
+cr.rectangle(PAD, sepY, W - PAD * 2, 1);
+cr.fill();
+ITEMS.forEach((label, i) => {
+    const top = PAD + GRID_H + SEP_H + i * ITEM_H;
+    text(label, PAD + 4, top + (ITEM_H - ITEM_PX) / 2 - 3, ITEM_PX, false, FG, true);
 });
 
 surf.writeToPNG(out);

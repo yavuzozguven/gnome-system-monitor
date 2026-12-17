@@ -8,6 +8,15 @@ Measurements run only while the menu is open. If the NVIDIA card is asleep it
 is never touched, so it does not wake up. The numbers are calculated the same
 way as in Resources (net.nokyan.Resources).
 
+## Turning it off and on
+
+Click **Quit** in the menu to turn the extension off. It stays off after
+logging out. To turn it back on:
+
+```bash
+gnome-extensions enable system-monitor@local
+```
+
 ## Files
 
 | File | Purpose |

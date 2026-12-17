@@ -4,6 +4,10 @@
 // helper.py does the measuring (once a second) and runs only while the menu
 // is open; it is stopped when the menu closes. GNOME Shell never waits on it,
 // and nothing is spent while the menu is closed.
+//
+// "Quit" in the menu turns the extension off (the same as
+// `gnome-extensions disable`); it stays off after logging out. Turn it back
+// on with `gnome-extensions enable system-monitor@local`.
 
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
@@ -143,7 +147,7 @@ class GaugeGrid extends PopupMenu.PopupBaseMenuItem {
 
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
-    _init(helperPath) {
+    _init(helperPath, onQuit) {
         super._init(0.5, 'System Monitor');
         this._helperPath = helperPath;
         this._proc = null;
@@ -163,6 +167,10 @@ class Indicator extends PanelMenu.Button {
             Shell.AppSystem.get_default().lookup_app(MONITOR_APP)?.activate();
         });
         this.menu.addMenuItem(open);
+
+        const quit = new PopupMenu.PopupMenuItem('Quit');
+        quit.connect('activate', () => onQuit());
+        this.menu.addMenuItem(quit);
 
         this.menu.connect('open-state-changed', (_menu, isOpen) => {
             if (isOpen)
@@ -235,7 +243,11 @@ class Indicator extends PanelMenu.Button {
 
 export default class SystemMonitorExtension extends Extension {
     enable() {
-        this._indicator = new Indicator(GLib.build_filenamev([this.path, 'helper.py']));
+        this._indicator = new Indicator(
+            GLib.build_filenamev([this.path, 'helper.py']),
+            // Turns the extension off and remembers it: GNOME Shell removes
+            // it from the enabled list and then calls disable() below.
+            () => Main.extensionManager.disableExtension(this.uuid));
         Main.panel.addToStatusArea(this.uuid, this._indicator);
     }
 

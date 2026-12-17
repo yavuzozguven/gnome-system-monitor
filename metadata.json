@@ -2,6 +2,8 @@
   "uuid": "system-monitor@local",
   "name": "System Monitor",
   "description": "Click the top bar icon to see CPU, GPU, memory and disk usage as percentage rings. Measurements run only while the menu is open.",
-  "shell-version": ["50"],
+  "shell-version": [
+    "50"
+  ],
   "version": 1
 }
