@@ -13,7 +13,8 @@ Needs GNOME 50 (for example Ubuntu 26.04).
 
 ### From extensions.gnome.org
 
-Not published there yet. Once it is, installing from there (with the
+[System Monitor on extensions.gnome.org](https://extensions.gnome.org/extension/12395/system-monitor/)
+is waiting for review. Once it is approved, installing from there (with the
 website or the Extension Manager app) works at once, without logging out.
 
 
