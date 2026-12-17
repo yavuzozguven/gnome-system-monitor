@@ -1,8 +1,9 @@
 // PNG preview of the menu: draws the rings with ring.js, using the same sizes
 // as the extension. Lets you try the look without logging out and back in.
 //
-// Usage: gjs -m preview.js [output.png] [scale]
+// Usage: gjs -m preview.js [output.png] [scale] [sample]
 //   scale: 1 = on-screen size, 2 = twice as large (default 2)
+//   sample: intel-nvidia (default), amd, three-gpus - which hardware to show
 
 import Cairo from 'cairo';
 import GLib from 'gi://GLib';
@@ -12,6 +13,7 @@ const {drawRing} = await import(`file://${here}/ring.js`);
 
 const out = ARGV[0] ?? 'preview.png';
 const S = Number(ARGV[1] ?? 2);
+const sample = ARGV[2] ?? 'intel-nvidia';
 
 // Same sizes as extension.js
 const RING = 64, COL_W = 100, COL_GAP = 8, ROW_GAP = 14, INNER_GAP = 4, PAD = 18;
@@ -21,14 +23,32 @@ const BG = [0x35 / 255, 0x35 / 255, 0x35 / 255];
 const FG = [1, 1, 1];
 const DIM = [0x9a / 255, 0x99 / 255, 0x96 / 255];
 
-// Sample values, chosen so that the whole colour range shows
-const GAUGES = [
-    [['CPU', 12, '12%', ''], ['Intel GPU', 48, '48%', ''], ['NVIDIA GPU', null, '—', 'Asleep']],
-    [['Memory', 72, '72%', '11.4 / 15.8 GB'], ['Disk usage', 88, '88%', ''], ['Disk activity', 100, '100%', '']],
+// Sample values, chosen so that the whole colour range shows. The rings are
+// in the same order as in extension.js: CPU, GPUs, memory, disks.
+const GPU_SAMPLES = {
+    'intel-nvidia': [['Intel GPU', 48, '48%', ''], ['NVIDIA GPU', null, '—', 'Asleep']],
+    'amd': [['AMD GPU', 48, '48%', '']],
+    'three-gpus': [['Intel GPU', 48, '48%', ''], ['AMD GPU', 30, '30%', ''],
+        ['NVIDIA GPU', null, '—', 'No data']],
+};
+if (!(sample in GPU_SAMPLES))
+    throw new Error(`unknown sample "${sample}"; use: ${Object.keys(GPU_SAMPLES).join(', ')}`);
+const LIST = [
+    ['CPU', 12, '12%', ''],
+    ...GPU_SAMPLES[sample],
+    ['Memory', 72, '72%', '11.4 / 15.8 GB'],
+    ['Disk usage', 88, '88%', ''],
+    ['Disk activity', 100, '100%', ''],
 ];
+// Rows of three; a shorter last row is centred
+const PER_ROW = 3;
+const GAUGES = [];
+for (let i = 0; i < LIST.length; i += PER_ROW)
+    GAUGES.push(LIST.slice(i, i + PER_ROW));
 
 const rowH = RING + INNER_GAP + TITLE_PX + 4 + INNER_GAP + CAPTION_PX + 3;
-const W = PAD * 2 + COL_W * 3 + COL_GAP * 2;
+const rowW = n => COL_W * n + COL_GAP * (n - 1);
+const W = PAD * 2 + rowW(PER_ROW);
 const GRID_H = rowH * GAUGES.length + ROW_GAP * (GAUGES.length - 1);
 // Plain menu items below the rings, after a separator line
 const ITEMS = ['Open Resources', 'Quit'];
@@ -62,8 +82,9 @@ function text(str, cx, top, size, bold, color, left = false) {
 
 GAUGES.forEach((row, ri) => {
     const top = PAD + ri * (rowH + ROW_GAP);
+    const left = (W - rowW(row.length)) / 2;
     row.forEach(([title, pct, center, caption], ci) => {
-        const cx = PAD + ci * (COL_W + COL_GAP) + COL_W / 2;
+        const cx = left + ci * (COL_W + COL_GAP) + COL_W / 2;
         cr.save();
         cr.translate(cx - RING / 2, top);
         drawRing(cr, RING, RING, pct, FG);
