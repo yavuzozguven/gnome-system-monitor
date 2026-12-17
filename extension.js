@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // System Monitor: click the top bar icon to see CPU, GPU, memory and disk
 // usage as rings coloured by percentage (drawing: ring.js).
 //

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Measures system usage and writes one JSON line per second.
 
 The first line comes at once (memory, disk usage, and GPUs whose usage can be

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Percentage ring: drawing and colour. Used by both the extension and the
 // preview script; depends only on cairo.
 

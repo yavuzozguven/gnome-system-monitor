@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // PNG preview of the menu: draws the rings with ring.js, using the same sizes
 // as the extension. Lets you try the look without logging out and back in.
 //

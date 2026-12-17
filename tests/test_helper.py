@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Tests for helper.py on hardware this computer does not have.
 
 Fake /sys and /proc trees stand in for AMD, Intel xe, NVIDIA (sleeping),

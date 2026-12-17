@@ -59,3 +59,7 @@ gjs -m preview.js amd.png 2 amd           # preview for other hardware (amd, thr
 gnome-extensions info system-monitor@local
 journalctl --user -b -o cat | grep -i -A5 system-monitor
 ```
+
+## License
+
+GPL-2.0-or-later. See [LICENSE](LICENSE).
