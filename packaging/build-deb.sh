@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Builds the .deb package into dist/. Needs only dpkg-deb (always on Debian
-# and Ubuntu). The version comes from "version-name" in metadata.json.
+# and Ubuntu) and python3 to read metadata.json; the version comes from its
+# "version-name".
 #
 # Usage: packaging/build-deb.sh
 set -eu
@@ -26,7 +27,7 @@ DOC=$ROOT/usr/share/doc/$PACKAGE
 
 # The extension itself: only what GNOME Shell runs
 install -d "$EXT" "$DOC" "$ROOT/DEBIAN"
-install -m 644 metadata.json extension.js ring.js helper.py "$EXT/"
+install -m 644 metadata.json extension.js ring.js helper.js measure.js "$EXT/"
 
 # Documentation, as Debian expects it
 install -m 644 README.md "$DOC/"
@@ -63,7 +64,7 @@ Version: $VERSION
 Architecture: all
 Maintainer: $MAINTAINER
 Installed-Size: $SIZE
-Depends: gnome-shell (>= $SHELL_MIN~), gnome-shell (<< $((SHELL_MAJOR + 1))~), python3
+Depends: gnome-shell (>= $SHELL_MIN~), gnome-shell (<< $((SHELL_MAJOR + 1))~), gjs
 Section: gnome
 Priority: optional
 Homepage: $HOMEPAGE

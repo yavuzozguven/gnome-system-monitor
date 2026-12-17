@@ -2,11 +2,12 @@
 // System Monitor: click the top bar icon to see CPU, GPU, memory and disk
 // usage as rings coloured by percentage (drawing: ring.js).
 //
-// helper.py does the measuring (once a second) and runs only while the menu
-// is open; it is stopped when the menu closes. GNOME Shell never waits on it,
-// and nothing is spent while the menu is closed.
+// helper.js does the measuring (once a second, with measure.js) as a
+// separate gjs process that runs only while the menu is open; it is stopped
+// when the menu closes. GNOME Shell never waits on it, and nothing is spent
+// while the menu is closed.
 //
-// The rings follow the hardware: one ring per GPU that helper.py finds
+// The rings follow the hardware: one ring per GPU that helper.js finds
 // (AMD, Intel, NVIDIA, any number of them), in rows of three.
 //
 // "Quit" in the menu turns the extension off (the same as
@@ -212,6 +213,8 @@ const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     _init(helperPath, onQuit) {
         super._init(0.5, 'System Monitor');
+        // gjs comes with GNOME Shell; null only on a broken install
+        this._gjs = GLib.find_program_in_path('gjs') ?? GLib.find_program_in_path('gjs-console');
         this._helperPath = helperPath;
         this._proc = null;
         this._cancellable = null;
@@ -269,7 +272,7 @@ class Indicator extends PanelMenu.Button {
     _findGpus() {
         try {
             const proc = Gio.Subprocess.new(
-                ['python3', '-I', this._helperPath, '--gpus'],
+                [this._gjs, '-m', this._helperPath, '--gpus'],
                 Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
             this._gpuCancellable = new Gio.Cancellable();
             proc.communicate_utf8_async(null, this._gpuCancellable, (p, res) => {
@@ -281,7 +284,7 @@ class Indicator extends PanelMenu.Button {
                 }
             });
         } catch (e) {
-            // python3 missing: reported when the menu opens
+            // gjs missing: reported when the menu opens
         }
     }
 
@@ -293,7 +296,7 @@ class Indicator extends PanelMenu.Button {
         try {
             this._cancellable = new Gio.Cancellable();
             this._proc = Gio.Subprocess.new(
-                ['python3', '-I', this._helperPath],
+                [this._gjs, '-m', this._helperPath],
                 Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
             const stream = new Gio.DataInputStream({
                 base_stream: this._proc.get_stdout_pipe(),
@@ -303,7 +306,7 @@ class Indicator extends PanelMenu.Button {
         } catch (e) {
             console.error(`System Monitor: could not start helper: ${e}`);
             this._stop();
-            this._failed('Measuring needs python3, which was not found.');
+            this._failed('Measuring needs gjs, which was not found.');
         }
     }
 
@@ -368,7 +371,7 @@ class Indicator extends PanelMenu.Button {
 export default class SystemMonitorExtension extends Extension {
     enable() {
         this._indicator = new Indicator(
-            GLib.build_filenamev([this.path, 'helper.py']),
+            GLib.build_filenamev([this.path, 'helper.js']),
             // Turns the extension off and remembers it: GNOME Shell removes
             // it from the enabled list and then calls disable() below.
             () => Main.extensionManager.disableExtension(this.uuid));

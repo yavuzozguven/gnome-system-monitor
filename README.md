@@ -9,7 +9,13 @@ same way as in Resources (net.nokyan.Resources).
 
 ## Install
 
-Needs GNOME 50 (for example Ubuntu 26.04) and `python3`.
+Needs GNOME 50 (for example Ubuntu 26.04).
+
+### From extensions.gnome.org
+
+Not published there yet. Once it is, installing from there (with the
+website or the Extension Manager app) works at once, without logging out.
+
 
 ### With apt (Debian, Ubuntu)
 
@@ -18,11 +24,11 @@ Download the package from the
 and install it:
 
 ```bash
-wget https://github.com/yavuzozguven/gnome-system-monitor/releases/download/v1.0/gnome-shell-extension-gnome-system-monitor_1.0_all.deb
+wget https://github.com/yavuzozguven/gnome-system-monitor/releases/download/v1.1/gnome-shell-extension-gnome-system-monitor_1.1_all.deb
 ```
 
 ```bash
-sudo apt install ./gnome-shell-extension-gnome-system-monitor_1.0_all.deb
+sudo apt install ./gnome-shell-extension-gnome-system-monitor_1.1_all.deb
 ```
 
 Log out and back in, then turn the extension on:
@@ -56,7 +62,7 @@ The rings follow the computer they run on:
 
 Rings are in rows of three; a shorter last row is centred. "Open …" opens
 Resources, Mission Center or GNOME System Monitor, whichever is installed, and
-is hidden if none is. If `python3` is missing, the menu says so.
+is hidden if none is.
 
 ## Turning it off and on
 
@@ -73,25 +79,28 @@ gnome-extensions enable gnome-system-monitor@yavuzozguven.github.io
 |---|---|
 | `extension.js` | Top bar icon and menu |
 | `ring.js` | Ring drawing and percentage colour |
-| `helper.py` | Measurements; writes one JSON line per second while the menu is open |
+| `helper.js` | Runs as a separate `gjs` process while the menu is open; writes one JSON line per second |
+| `measure.js` | The measurements used by `helper.js` |
 | `preview.js` | PNG preview of the menu |
 | `packaging/build-deb.sh` | Builds the `.deb` package into `dist/` |
-| `tests/test_helper.py` | Tests for `helper.py` on fake hardware (AMD, Intel xe, RAID, ZFS, …) |
+| `packaging/build-zip.sh` | Builds the zip for extensions.gnome.org into `dist/` |
+| `tests/test_measure.js` | Tests for `measure.js` on fake hardware (AMD, Intel xe, RAID, ZFS, …) |
 | `metadata.json` | Extension name, version and GNOME version |
 
 ## After a change
 
-- `helper.py`: close and reopen the menu.
+- `helper.js`, `measure.js`: close and reopen the menu.
 - `extension.js`, `ring.js`: log out and back in (Wayland).
-- New release: raise `version` and `version-name` in `metadata.json`, then
-  run `packaging/build-deb.sh`.
+- New release: raise `version-name` in `metadata.json` and the version in the
+  install commands above, then run `packaging/build-deb.sh` (`.deb`) and
+  `packaging/build-zip.sh` (zip for extensions.gnome.org).
 
 Checks:
 
 ```bash
-python3 -I helper.py                      # stop with Ctrl+C
-python3 -I helper.py --gpus               # GPUs found on this computer
-python3 -m unittest discover -s tests     # tests on fake hardware
+gjs -m helper.js                          # stop with Ctrl+C
+gjs -m helper.js --gpus                   # GPUs found on this computer
+gjs -m tests/test_measure.js              # tests on fake hardware
 gjs -m preview.js preview.png             # preview image
 gjs -m preview.js amd.png 2 amd           # preview for other hardware (amd, three-gpus)
 gnome-extensions info gnome-system-monitor@yavuzozguven.github.io

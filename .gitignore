@@ -1,9 +1,5 @@
 # Preview images (made by preview.js)
 *.png
 
-# Python cache
-__pycache__/
-*.pyc
-
-# Built packages (packaging/build-deb.sh)
+# Built packages (packaging/build-deb.sh, packaging/build-zip.sh)
 dist/
